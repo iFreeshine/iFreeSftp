@@ -1,6 +1,6 @@
 # iFreeSftp
 
-[English](README.md) | 简体中文
+[English](README.md) | 简体中文 | [繁體中文](README.zh-TW.md) | [Русский](README.ru.md) | [Español](README.es.md) | [日本語](README.ja.md)
 
 桌面 SFTP 客户端——Windows 与 Linux 双平台，双窗格、多标签，快速、安全、完全免费。Rust + egui 原生实现，单文件、零随包运行时。
 

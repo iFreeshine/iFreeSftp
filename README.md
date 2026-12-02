@@ -1,6 +1,6 @@
 # iFreeSftp
 
-English | [简体中文](README.zh-CN.md)
+English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Русский](README.ru.md) | [Español](README.es.md) | [日本語](README.ja.md)
 
 A dual-pane, multi-tab SFTP client for Windows & Linux — fast, secure, and completely free. Native Rust + egui, single-file binary, zero bundled runtime.
 

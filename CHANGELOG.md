@@ -2,11 +2,24 @@
 
 English | [简体中文](CHANGELOG.zh-CN.md)
 
-All notable, user-visible changes will be documented in this file.
+## [0.9.3] - Unreleased
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to Semantic Versioning (`MAJOR.MINOR.PATCH`).
+### Added
 
-> This is the Rust edition's changelog, starting at 0.9.0 (full native rewrite of the C#/WinUI 3 edition). The C# edition's history lives in its own repository and is not merged here.
+- Four more UI languages: Traditional Chinese, Русский, Español, 日本語; the app follows the system language on first launch
+- External community language packs (`locales\*.toml` next to the exe) can add a language or fine-tune built-in translations
+- Confirmation prompt before deleting a host
+- A dialog now appears when launching the external editor fails
+
+### Changed
+
+- The modification-time column now uses a smaller monospace font
+- Keyboard focus outlines changed to 1px semi-transparent strokes
+
+### Fixed
+
+- The file-type column no longer sticks to the previous language after switching
+- Text-box context menus not working in the host panel and settings pages
 
 ## [0.9.2] - 2026-11-24
 
