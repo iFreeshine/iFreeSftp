@@ -116,12 +116,9 @@ pub fn toggle_language(ctx: &egui::Context) {
     {
         let mut g = GLOBAL.lock().unwrap();
         let s = g.get_or_insert_with(AppSettings::default);
-        s.language = if s.language == "en-US" {
-            "zh-CN"
-        } else {
-            "en-US"
-        }
-        .to_owned();
+        let cur_en = s.language == "en-US"
+            || (s.language.is_empty() && crate::i18n::system_lang_code() == "en-US");
+        s.language = if cur_en { "zh-CN" } else { "en-US" }.to_owned();
         s.dirty = true;
         s.last_change = Some(Instant::now());
     }

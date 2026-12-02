@@ -10,6 +10,7 @@ mod icons;
 mod icons_sys;
 mod import;
 mod local;
+mod locales;
 
 #[cfg(feature = "mcp")]
 mod mcp_daemon;
@@ -38,10 +39,16 @@ const BRAND_FONT: &[u8] = include_bytes!("assets/fonts/Inter-SemiBold.ttf");
 const MONO_FONT: &[u8] = include_bytes!("assets/fonts/JetBrainsMono-Regular.ttf");
 
 const CJK_FONT_CANDIDATES: &[&str] = &[
+
     r"C:\Windows\Fonts\msyh.ttc",
     r"C:\Windows\Fonts\msyhbd.ttc",
     r"C:\Windows\Fonts\simhei.ttf",
     r"C:\Windows\Fonts\simsun.ttc",
+
+    r"C:\Windows\Fonts\meiryo.ttc",
+    r"C:\Windows\Fonts\MeiryoUI.ttc",
+    r"C:\Windows\Fonts\YuGothR.ttc",
+    r"C:\Windows\Fonts\msgothic.ttc",
 ];
 
 fn main() -> eframe::Result {

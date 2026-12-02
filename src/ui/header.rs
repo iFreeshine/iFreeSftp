@@ -86,7 +86,8 @@ fn function_buttons(ui: &mut egui::Ui, rect: Rect, st: &mut super::State, p: &th
 
         crate::settings::toggle_language(ui.ctx());
 
-        st.settings.lang_en = !st.settings.lang_en;
+        st.settings.lang_code =
+            crate::settings::with(|s| crate::i18n::Lang::from_code(&s.language).code().to_owned());
     }
     x -= GAP + W36;
     let theme_icon = match ui.ctx().theme() {
@@ -172,7 +173,6 @@ fn function_buttons(ui: &mut egui::Ui, rect: Rect, st: &mut super::State, p: &th
                 .layout_no_wrap(label.clone(), font.clone(), theme::ACCENT)
                 .size()
                 .x;
-
             const ICON12: f32 = 14.0;
             let badge_w = 8.0 + ICON12 + 5.0 + tw + 8.0;
             x -= GAP + badge_w;

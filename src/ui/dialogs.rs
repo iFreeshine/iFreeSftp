@@ -282,7 +282,8 @@ pub struct Settings {
     pub theme_loaded: String,
 
     pub theme_touched: bool,
-    pub lang_en: bool,
+
+    pub lang_code: String,
 
     pub lang_loaded: String,
     pub timeout: f32,
@@ -325,7 +326,7 @@ impl Default for Settings {
             theme_picked: 0,
             theme_loaded: String::new(),
             theme_touched: false,
-            lang_en: false,
+            lang_code: String::new(),
             lang_loaded: String::new(),
             timeout: 20.0,
             max_retries: 2.0,
@@ -355,13 +356,11 @@ impl Default for Settings {
     }
 }
 
-fn lang_write_back(loaded: &str, lang_en: bool) -> String {
-    if lang_en == (loaded == "en-US") {
+fn lang_write_back(loaded: &str, picked_code: &str) -> String {
+    if crate::i18n::Lang::from_code(loaded) == crate::i18n::Lang::from_code(picked_code) {
         loaded.to_owned()
-    } else if lang_en {
-        "en-US".into()
     } else {
-        "zh-CN".into()
+        picked_code.to_owned()
     }
 }
 
@@ -383,12 +382,17 @@ mod store_write_back_tests {
 
     #[test]
     fn language_empty_preserved_until_explicit() {
-        assert_eq!(lang_write_back("", false), "");
-        assert_eq!(lang_write_back("", true), "en-US");
-        assert_eq!(lang_write_back("zh-CN", false), "zh-CN");
-        assert_eq!(lang_write_back("zh-CN", true), "en-US");
-        assert_eq!(lang_write_back("en-US", false), "zh-CN");
-        assert_eq!(lang_write_back("en-US", true), "en-US");
+        assert_eq!(lang_write_back("", "zh-CN"), "");
+        assert_eq!(lang_write_back("", "en-US"), "en-US");
+        assert_eq!(lang_write_back("zh-CN", "zh-CN"), "zh-CN");
+        assert_eq!(lang_write_back("zh-CN", "en-US"), "en-US");
+        assert_eq!(lang_write_back("en-US", "zh-CN"), "zh-CN");
+        assert_eq!(lang_write_back("en-US", "en-US"), "en-US");
+        assert_eq!(lang_write_back("", "ja-JP"), "ja-JP");
+        assert_eq!(lang_write_back("ja-JP", "ja-JP"), "ja-JP");
+        assert_eq!(lang_write_back("", "zh-TW"), "zh-TW");
+        assert_eq!(lang_write_back("", "ru-RU"), "ru-RU");
+        assert_eq!(lang_write_back("", "es-ES"), "es-ES");
     }
 
     #[test]
@@ -428,7 +432,8 @@ impl Settings {
             },
             theme_loaded: s.theme.clone(),
             theme_touched: false,
-            lang_en: s.language == "en-US",
+
+            lang_code: crate::i18n::effective_code(&s.language),
             lang_loaded: s.language.clone(),
             timeout: s.connect_timeout as f32,
             max_retries: s.max_retries as f32,
@@ -460,7 +465,7 @@ impl Settings {
     fn sync_to_store(&self) {
         crate::settings::sync_from_dialog(crate::settings::AppSettings {
             theme: theme_write_back(&self.theme_loaded, self.theme_picked, self.theme_touched),
-            language: lang_write_back(&self.lang_loaded, self.lang_en),
+            language: lang_write_back(&self.lang_loaded, &self.lang_code),
             connect_timeout: self.timeout as i32,
             max_retries: self.max_retries as i32,
             retry_delay: self.retry_delay as i32,
@@ -3463,7 +3468,25 @@ fn appearance_page(ui: &mut egui::Ui, st: &mut State, p: &theme::Palette) {
         crate::theme::install(ui.ctx(), theme);
     }
 
-    let en_now = st.settings.lang_en;
+    let mut codes: Vec<&'static str> = vec!["zh-CN", "zh-TW", "en-US", "ru-RU", "es-ES", "ja-JP"];
+    let mut labels: Vec<&'static str> = vec![
+        "中文（简体）",
+        "中文（繁體）",
+        "English",
+        "Русский",
+        "Español",
+        "日本語",
+    ];
+    for c in crate::locales::external_codes() {
+        if !codes.contains(&c) {
+            labels.push(crate::locales::external_label(c).unwrap_or(c));
+            codes.push(c);
+        }
+    }
+    let cur_idx = codes
+        .iter()
+        .position(|&c| c == st.settings.lang_code)
+        .unwrap_or(0);
     let picked = settings_card(
         ui,
         w,
@@ -3474,13 +3497,13 @@ fn appearance_page(ui: &mut egui::Ui, st: &mut State, p: &theme::Palette) {
         8.0,
         0.0,
         |c, r| {
-            let mut i = usize::from(en_now);
+            let mut i = cur_idx;
             card_combo(
                 c,
                 r,
                 "set-lang",
                 &mut i,
-                &[t("中文"), t("English")],
+                &labels,
                 150.0,
                 theme::role_size(theme::TextRole::Compact),
                 true,
@@ -3488,7 +3511,7 @@ fn appearance_page(ui: &mut egui::Ui, st: &mut State, p: &theme::Palette) {
             i
         },
     );
-    st.settings.lang_en = picked == 1;
+    st.settings.lang_code = codes[picked].to_owned();
 }
 
 fn connection_page(ui: &mut egui::Ui, st: &mut State, p: &theme::Palette) {

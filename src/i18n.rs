@@ -1,11 +1,129 @@
+use std::sync::OnceLock;
+
 use crate::settings;
 
+static SYSTEM_LANG: OnceLock<&'static str> = OnceLock::new();
+
+pub fn system_lang_code() -> &'static str {
+    SYSTEM_LANG.get_or_init(detect_system_lang)
+}
+
+fn detect_system_lang() -> &'static str {
+    #[cfg(windows)]
+    {
+        unsafe extern "system" {
+            fn GetUserDefaultUILanguage() -> u16;
+        }
+
+        langid_to_code(unsafe { GetUserDefaultUILanguage() })
+    }
+    #[cfg(not(windows))]
+    {
+        for k in ["LC_ALL", "LC_MESSAGES", "LANG"] {
+            if let Ok(v) = std::env::var(k) {
+                let c = parse_env_lang(&v);
+                if !c.is_empty() {
+                    return c;
+                }
+            }
+        }
+        "en-US"
+    }
+}
+
+fn langid_to_code(id: u16) -> &'static str {
+    match (id & 0x3FF, id >> 10) {
+        (0x04, 0x01 | 0x03 | 0x05) => "zh-TW",
+        (0x04, _) => "zh-CN",
+        (0x09, _) => "en-US",
+        (0x11, _) => "ja-JP",
+        (0x19, _) => "ru-RU",
+        (0x0A, _) => "es-ES",
+        _ => "en-US",
+    }
+}
+
+fn parse_env_lang(v: &str) -> &'static str {
+    let base = v.split('.').next().unwrap_or("").trim_matches('"');
+    let parts: Vec<&str> = base.split(['_', '-']).collect();
+    match parts[0] {
+        "zh" => match parts.get(1).copied().unwrap_or("") {
+            "TW" | "HK" | "MO" => "zh-TW",
+            _ => "zh-CN",
+        },
+        "en" => "en-US",
+        "ja" => "ja-JP",
+        "ru" => "ru-RU",
+        "es" => "es-ES",
+        _ => "",
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Lang {
+    ZhCn,
+    En,
+    ZhTw,
+    Ja,
+    Ru,
+    Es,
+}
+
+impl Lang {
+
+    pub fn from_code(c: &str) -> Lang {
+        match c {
+            "en-US" => Lang::En,
+            "zh-TW" => Lang::ZhTw,
+            "ja-JP" => Lang::Ja,
+            "ru-RU" => Lang::Ru,
+            "es-ES" => Lang::Es,
+            _ => Lang::ZhCn,
+        }
+    }
+
+    pub fn code(self) -> &'static str {
+        match self {
+            Lang::ZhCn => "zh-CN",
+            Lang::En => "en-US",
+            Lang::ZhTw => "zh-TW",
+            Lang::Ja => "ja-JP",
+            Lang::Ru => "ru-RU",
+            Lang::Es => "es-ES",
+        }
+    }
+
+}
+
+pub fn current_code() -> String {
+    settings::with(|s| effective_code(&s.language))
+}
+
+pub fn effective_code(raw: &str) -> String {
+    if raw.is_empty() {
+        system_lang_code().to_owned()
+    } else {
+        raw.to_owned()
+    }
+}
+
 pub fn is_en() -> bool {
-    settings::with(|s| s.language == "en-US")
+    Lang::from_code(&current_code()) == Lang::En
 }
 
 pub fn t(zh: &'static str) -> &'static str {
-    t_for(zh, is_en())
+    let code = current_code();
+    if code.is_empty() || code == "zh-CN" {
+        return zh;
+    }
+    if let Some(v) = crate::locales::external_get(&code, zh) {
+        return v;
+    }
+    match Lang::from_code(&code) {
+        Lang::En => t_for(zh, true),
+
+        lang => crate::locales::tr_for(lang, zh).unwrap_or_else(|| t_for(zh, true)),
+    }
 }
 
 pub fn t_for(zh: &'static str, en: bool) -> &'static str {
@@ -832,7 +950,18 @@ pub fn tfmt(zh: &'static str, args: &[&dyn std::fmt::Display]) -> String {
 }
 
 pub fn t_ctx(zh: &'static str, en: &'static str) -> &'static str {
-    if is_en() { en } else { zh }
+    let code = current_code();
+    if code.is_empty() || code == "zh-CN" {
+        return zh;
+    }
+    if let Some(v) = crate::locales::external_get(&code, zh) {
+        return v;
+    }
+    match Lang::from_code(&code) {
+
+        Lang::ZhCn | Lang::En => en,
+        lang => crate::locales::tr_for(lang, zh).unwrap_or(en),
+    }
 }
 
 #[cfg(test)]
@@ -1043,6 +1172,35 @@ mod tests {
         }
     }
 
+    fn parse_match_arm_keys(table: &str) -> Vec<String> {
+        let lines: Vec<&str> = table.lines().collect();
+        let mut keys: Vec<String> = Vec::new();
+        for (i, line) in lines.iter().enumerate() {
+            let l = line.trim_start();
+            if l.starts_with("//") || !l.starts_with('"') {
+                continue;
+            }
+            let next_is_arrow = lines
+                .get(i + 1)
+                .is_some_and(|n| n.trim_start().starts_with("=>"));
+            if l.contains("\" =>") || next_is_arrow {
+
+                let value_form = if let Some(pos) = l.find("\" =>") {
+                    let rest = l[pos + 4..].trim_start();
+                    rest.starts_with('"') || rest.starts_with("Some(") || rest.starts_with('{')
+                } else {
+                    true
+                };
+                if value_form {
+                    if let Some(s) = extract_first_literal(l) {
+                        keys.push(s);
+                    }
+                }
+            }
+        }
+        keys
+    }
+
     #[test]
     fn t_literals_all_have_match_arms() {
         let manifest = env!("CARGO_MANIFEST_DIR");
@@ -1073,22 +1231,7 @@ mod tests {
 
         let table = std::fs::read_to_string(std::path::Path::new(manifest).join("src/i18n.rs"))
             .expect("read i18n.rs");
-        let lines: Vec<&str> = table.lines().collect();
-        let mut keys: Vec<String> = Vec::new();
-        for (i, line) in lines.iter().enumerate() {
-            let l = line.trim_start();
-            if l.starts_with("//") || !l.starts_with('"') {
-                continue;
-            }
-            let next_is_arrow = lines
-                .get(i + 1)
-                .is_some_and(|n| n.trim_start().starts_with("=>"));
-            if l.contains("\" =>") || next_is_arrow {
-                if let Some(s) = extract_first_literal(l) {
-                    keys.push(s);
-                }
-            }
-        }
+        let keys = parse_match_arm_keys(&en_table_slice(&table));
 
         assert!(
             keys.len() > 400,
@@ -1109,6 +1252,81 @@ mod tests {
                 .collect::<Vec<_>>()
                 .join("\n")
         );
+    }
+
+    fn en_table_slice(table: &str) -> String {
+        let lines: Vec<&str> = table.lines().collect();
+        let start = lines
+            .iter()
+            .position(|l| l.contains("pub fn t_for"))
+            .expect("t_for 存在");
+        let end = lines[start..]
+            .iter()
+            .position(|l| l.trim_start().starts_with("_ => zh"))
+            .expect("t_for 兜底存在");
+        lines[start..=start + end].join("\n")
+    }
+
+    #[test]
+    fn locale_tables_cover_en_keys() {
+        let manifest = env!("CARGO_MANIFEST_DIR");
+        let en_keys = parse_match_arm_keys(&en_table_slice(
+            &std::fs::read_to_string(std::path::Path::new(manifest).join("src/i18n.rs"))
+                .expect("read i18n.rs"),
+        ));
+        assert!(
+            en_keys.len() > 400,
+            "守卫哨兵：英文表只解析出 {} 键，解析已失灵",
+            en_keys.len()
+        );
+        for name in ["zh_tw", "ja", "ru", "es"] {
+            let path = std::path::Path::new(manifest)
+                .join("src/locales")
+                .join(format!("{name}.rs"));
+            let keys = parse_match_arm_keys(&std::fs::read_to_string(&path).expect("read locale"));
+            let mut missing: Vec<&String> = en_keys.iter().filter(|k| !keys.contains(k)).collect();
+            let mut extra: Vec<&String> = keys.iter().filter(|k| !en_keys.contains(k)).collect();
+            missing.sort();
+            missing.dedup();
+            extra.sort();
+            extra.dedup();
+            assert!(
+                missing.is_empty() && extra.is_empty(),
+                "locales/{name}.rs 键集与英文表不一致：缺 {} 条 / 多 {} 条\n缺：{missing:?}\n多：{extra:?}",
+                missing.len(),
+                extra.len()
+            );
+        }
+    }
+
+    #[test]
+    fn system_lang_mapping() {
+        use super::{langid_to_code, parse_env_lang};
+
+        assert_eq!(langid_to_code(0x0804), "zh-CN");
+        assert_eq!(langid_to_code(0x0404), "zh-TW");
+        assert_eq!(langid_to_code(0x0C04), "zh-TW");
+        assert_eq!(langid_to_code(0x1404), "zh-TW");
+        assert_eq!(langid_to_code(0x1004), "zh-CN");
+        assert_eq!(langid_to_code(0x0409), "en-US");
+        assert_eq!(langid_to_code(0x0411), "ja-JP");
+        assert_eq!(langid_to_code(0x0419), "ru-RU");
+        assert_eq!(langid_to_code(0x040A), "es-ES");
+        assert_eq!(langid_to_code(0x0407), "en-US");
+
+        assert_eq!(parse_env_lang("zh_CN.UTF-8"), "zh-CN");
+        assert_eq!(parse_env_lang("zh_TW"), "zh-TW");
+        assert_eq!(parse_env_lang("zh_HK.utf8"), "zh-TW");
+        assert_eq!(parse_env_lang("en_US.UTF-8"), "en-US");
+        assert_eq!(parse_env_lang("en-GB"), "en-US");
+        assert_eq!(parse_env_lang("ja_JP.eucJP"), "ja-JP");
+        assert_eq!(parse_env_lang("ru_RU"), "ru-RU");
+        assert_eq!(parse_env_lang("es_MX"), "es-ES");
+        assert_eq!(parse_env_lang("de_DE.UTF-8"), "");
+        assert_eq!(parse_env_lang("C"), "");
+        assert_eq!(parse_env_lang("C.UTF-8"), "");
+        assert_eq!(parse_env_lang("\"ja_JP\""), "ja-JP");
+        assert_eq!(parse_env_lang(""), "");
     }
 
     #[test]

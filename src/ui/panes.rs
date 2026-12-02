@@ -2037,7 +2037,18 @@ fn file_rows(
                     let (text, align_right, color) = match c {
                         Col::Name => (e.name.clone(), false, p.text_primary),
                         Col::Size => (e.size.clone(), true, p.text_secondary),
-                        Col::Type => (e.kind.clone(), false, p.text_secondary),
+
+                        Col::Type => (
+                            if e.is_dir {
+                                t("文件夹").to_owned()
+                            } else if e.name.is_empty() {
+                                String::new()
+                            } else {
+                                crate::local::kind_of(&e.name)
+                            },
+                            false,
+                            p.text_secondary,
+                        ),
                         Col::Modified => (e.modified.clone(), false, p.text_secondary),
                         Col::Permissions => (e.perms.clone(), false, p.text_secondary),
                     };
@@ -2063,12 +2074,18 @@ fn file_rows(
                         cell_r.left()
                     };
 
+                    let cell_font = if matches!(c, Col::Modified) {
+                        theme::font_mono_small()
+                    } else {
+                        row_font.clone()
+                    };
+
                     let text = match c {
                         Col::Name | Col::Type => ellipsize(ui, &text, &row_font, cell_r.width()),
                         _ => text,
                     };
                     ui.painter()
-                        .text(Pos2::new(tx, cy), anchor, text, row_font.clone(), color);
+                        .text(Pos2::new(tx, cy), anchor, text, cell_font, color);
                 }
             }
 

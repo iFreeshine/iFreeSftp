@@ -4,7 +4,7 @@
 
 デスクトップ SFTP クライアント——Windows と Linux の両プラットフォーム、デュアルペイン・マルチタブ、高速・安全・完全無料。Rust + egui ネイティブ実装、シングルファイル、同梱ランタイム不要。
 
-![Version](https://img.shields.io/badge/version-0.9.2-4C8BF5) ![License](https://img.shields.io/badge/license-AGPL--3.0-4C8BF5) ![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux-4C8BF5)
+![Version](https://img.shields.io/badge/version-0.9.3-4C8BF5) ![License](https://img.shields.io/badge/license-AGPL--3.0-4C8BF5) ![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux-4C8BF5)
 
 公式サイト <https://ifrees.top> · リリース <https://github.com/iFreeshine/iFreeSftp/releases> · 登録コード入手 <https://ko-fi.com/ifrees/commissions?commissionAlias=61b90e1115>
 

@@ -4,7 +4,7 @@
 
 桌面 SFTP 用戶端——Windows 與 Linux 雙平台，雙窗格、多標籤，快速、安全、完全免費。Rust + egui 原生實作，單一檔案、零隨附執行環境。
 
-![Version](https://img.shields.io/badge/version-0.9.2-4C8BF5) ![License](https://img.shields.io/badge/license-AGPL--3.0-4C8BF5) ![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux-4C8BF5)
+![Version](https://img.shields.io/badge/version-0.9.3-4C8BF5) ![License](https://img.shields.io/badge/license-AGPL--3.0-4C8BF5) ![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux-4C8BF5)
 
 官網 <https://ifrees.top> · 發布頁 <https://github.com/iFreeshine/iFreeSftp/releases> · 取得註冊碼 <https://ko-fi.com/ifrees/commissions?commissionAlias=61b90e1115>
 
