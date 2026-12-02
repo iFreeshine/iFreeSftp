@@ -13,12 +13,11 @@ English | [简体中文](CHANGELOG.zh-CN.md)
 
 ### Changed
 
-- The modification-time column now uses a smaller monospace font
-- Keyboard focus outlines changed to 1px semi-transparent strokes
+- UI refinements
 
 ### Fixed
 
-- The file-type column no longer sticks to the previous language after switching
+- UI elements stay in the selected language after switching
 - Text-box context menus not working in the host panel and settings pages
 
 ## [0.9.2] - 2026-11-24
