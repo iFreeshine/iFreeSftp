@@ -18,18 +18,26 @@ if (-not $verLine) {
 $Version = $verLine.Matches[0].Groups[1].Value
 Write-Host "基准版本 (Cargo.toml workspace version): $Version"
 
-# 1. README 双语徽章
+# 1. README 十语言版本徽章（en/zh-CN/zh-TW/ru/es/ja/de/ko/fr/pt-BR）
 foreach ($pair in @(
-        @{ Path = 'README.md';        Name = 'README 版本徽章' },
-        @{ Path = 'README.zh-CN.md';  Name = 'README.zh-CN 版本徽章' })) {
+        @{ Path = 'README.md';         Name = 'README 版本徽章' },
+        @{ Path = 'README.zh-CN.md';   Name = 'README.zh-CN 版本徽章' },
+        @{ Path = 'README.zh-TW.md';   Name = 'README.zh-TW 版本徽章' },
+        @{ Path = 'README.ru.md';      Name = 'README.ru 版本徽章' },
+        @{ Path = 'README.es.md';      Name = 'README.es 版本徽章' },
+        @{ Path = 'README.ja.md';      Name = 'README.ja 版本徽章' },
+        @{ Path = 'README.de.md';      Name = 'README.de 版本徽章' },
+        @{ Path = 'README.ko.md';      Name = 'README.ko 版本徽章' },
+        @{ Path = 'README.fr.md';      Name = 'README.fr 版本徽章' },
+        @{ Path = 'README.pt-BR.md';   Name = 'README.pt-BR 版本徽章' })) {
     $full = Join-Path $RepoRoot $pair.Path
     $r = Select-String -Path $full -Pattern 'badge/version-([\d.]+)-' | Select-Object -First 1
     $rv = if ($r) { $r.Matches[0].Groups[1].Value } else { '' }
     Assert-Match $pair.Name ($rv -eq $Version) "实际 $rv, 期望 $Version"
 }
 
-# 2. CHANGELOG 双语发版节
-foreach ($ChangelogFile in 'CHANGELOG.md', 'CHANGELOG.zh-CN.md') {
+# 2. CHANGELOG 十语言发版节
+foreach ($ChangelogFile in 'CHANGELOG.md', 'CHANGELOG.zh-CN.md', 'CHANGELOG.zh-TW.md', 'CHANGELOG.ru.md', 'CHANGELOG.es.md', 'CHANGELOG.ja.md', 'CHANGELOG.de.md', 'CHANGELOG.ko.md', 'CHANGELOG.fr.md', 'CHANGELOG.pt-BR.md') {
     $hasSection = $null -ne (Select-String -Path (Join-Path $RepoRoot $ChangelogFile) -Pattern ('^## \[' + [regex]::Escape($Version) + '\]'))
     Assert-Match "$ChangelogFile 存在 [$Version] 节" $hasSection '缺少对应发版节'
 }

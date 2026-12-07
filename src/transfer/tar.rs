@@ -539,16 +539,16 @@ pub(super) fn count_local_files(root: &Path, limit: i64) -> Result<i64, String> 
             };
             if is_dir {
                 if depth + 1 >= MAX_DEPTH {
-                    return Err(format!(
-                        "目录嵌套超过 {MAX_DEPTH} 层上限：{}",
-                        e.path().display()
+                    return Err(tfmt(
+                        "目录嵌套超过 {0} 层上限：{1}",
+                        &[&MAX_DEPTH.to_string(), &e.path().display().to_string()],
                     ));
                 }
                 let canon = std::fs::canonicalize(e.path()).unwrap_or_else(|_| e.path());
                 if !visited.insert(canon) {
-                    return Err(format!(
-                        "检测到目录环（符号链接/联接循环）：{}",
-                        e.path().display()
+                    return Err(tfmt(
+                        "检测到目录环（符号链接/联接循环）：{0}",
+                        &[&e.path().display().to_string()],
                     ));
                 }
                 stack.push((e.path(), depth + 1));
@@ -584,8 +584,12 @@ fn merge_dir(src: &Path, dst: &Path) -> std::io::Result<()> {
             depth: usize,
         },
     }
-    std::fs::create_dir_all(dst)
-        .map_err(|e| std::io::Error::other(format!("创建目标目录 {} 失败：{e}", dst.display())))?;
+    std::fs::create_dir_all(dst).map_err(|e| {
+        std::io::Error::other(tfmt(
+            "创建目标目录 {0} 失败：{1}",
+            &[&dst.display().to_string(), &e.to_string()],
+        ))
+    })?;
     let mut visited: std::collections::HashSet<PathBuf> = std::collections::HashSet::new();
     visited.insert(std::fs::canonicalize(src).unwrap_or_else(|_| src.to_path_buf()));
     let mut stack: Vec<Frame> = vec![Frame::Dir {
@@ -597,21 +601,27 @@ fn merge_dir(src: &Path, dst: &Path) -> std::io::Result<()> {
         match frame {
             Frame::Copy { from, to } => {
                 std::fs::copy(&from, &to).map_err(|e| {
-                    std::io::Error::other(format!(
-                        "复制 {} → {} 失败：{e}",
-                        from.display(),
-                        to.display()
+                    std::io::Error::other(tfmt(
+                        "复制 {0} → {1} 失败：{2}",
+                        &[
+                            &from.display().to_string(),
+                            &to.display().to_string(),
+                            &e.to_string(),
+                        ],
                     ))
                 })?;
             }
             Frame::Dir { from, to, depth } => {
                 std::fs::create_dir_all(&to).map_err(|e| {
-                    std::io::Error::other(format!("创建目录 {} 失败：{e}", to.display()))
+                    std::io::Error::other(tfmt(
+                        "创建目录 {0} 失败：{1}",
+                        &[&to.display().to_string(), &e.to_string()],
+                    ))
                 })?;
                 if depth + 1 >= MAX_DEPTH {
-                    return Err(std::io::Error::other(format!(
-                        "目录嵌套超过 {MAX_DEPTH} 层上限：{}",
-                        from.display()
+                    return Err(std::io::Error::other(tfmt(
+                        "目录嵌套超过 {0} 层上限：{1}",
+                        &[&MAX_DEPTH.to_string(), &from.display().to_string()],
                     )));
                 }
                 for e in std::fs::read_dir(&from).map_err(err_io_at(&from))? {
@@ -629,9 +639,9 @@ fn merge_dir(src: &Path, dst: &Path) -> std::io::Result<()> {
                     if is_dir {
                         let canon = std::fs::canonicalize(e.path()).unwrap_or_else(|_| e.path());
                         if !visited.insert(canon) {
-                            return Err(std::io::Error::other(format!(
-                                "检测到目录环（符号链接/联接循环）：{}",
-                                e.path().display()
+                            return Err(std::io::Error::other(tfmt(
+                                "检测到目录环（符号链接/联接循环）：{0}",
+                                &[&e.path().display().to_string()],
                             )));
                         }
                         stack.push(Frame::Dir {
@@ -682,13 +692,16 @@ fn pack_dir<W: std::io::Write>(root: &Path, w: W) -> Result<(), String> {
             };
             if meta.is_dir() {
                 if depth + 1 >= MAX_DEPTH {
-                    return Err(format!("目录嵌套超过 {MAX_DEPTH} 层上限：{}", p.display()));
+                    return Err(tfmt(
+                        "目录嵌套超过 {0} 层上限：{1}",
+                        &[&MAX_DEPTH.to_string(), &p.display().to_string()],
+                    ));
                 }
                 let canon = std::fs::canonicalize(&p).unwrap_or_else(|_| p.clone());
                 if !visited.insert(canon) {
-                    return Err(format!(
-                        "检测到目录环（符号链接/联接循环）：{}",
-                        p.display()
+                    return Err(tfmt(
+                        "检测到目录环（符号链接/联接循环）：{0}",
+                        &[&p.display().to_string()],
                     ));
                 }
                 b.append_dir(Path::new(&rel), &p).map_err(err_at(&p))?;
@@ -710,9 +723,9 @@ struct PackerW(tokio::sync::mpsc::Sender<Vec<u8>>);
 impl std::io::Write for PackerW {
     fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
         if self.0.blocking_send(buf.to_vec()).is_err() {
-            return Err(std::io::Error::other(
+            return Err(std::io::Error::other(t(
                 "打包接收端已断开（任务已暂停/取消/失败）",
-            ));
+            )));
         }
         Ok(buf.len())
     }

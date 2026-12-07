@@ -1,10 +1,3 @@
-//! 构建期资源内嵌（D-015）：Windows 下用 MinGW binutils 的 windres 把
-//! `assets/AppIcon.ico` 编译成 COFF 目标文件并链接进 exe，
-//! 修复任务栏 / 资源管理器图标回退链。不引入任何构建依赖。
-//!
-//! 注意：windres 依赖 dev.bat PATH 中的 `D:\dev\mingw64\bin`；
-//! 找不到时回退到该固定路径，再失败则 panic（编译失败，不让坏图标静默过）。
-
 use std::env;
 use std::fs;
 use std::path::PathBuf;
@@ -26,7 +19,6 @@ fn main() {
     let rc = out_dir.join("app_icon.rc");
     let obj = out_dir.join("app_icon.o");
 
-    // windres 的 .rc 里路径必须用正斜杠。
     let icon_str = icon.to_string_lossy().replace('\\', "/");
     fs::write(&rc, format!("1 ICON \"{icon_str}\"\n")).expect("write app_icon.rc");
 
@@ -43,11 +35,6 @@ fn main() {
     println!("cargo:rustc-link-arg-bins={}", obj.display());
 }
 
-/// 图标管线（D-014 + 密度桶）：`assets/icons.txt` 按需清单 → `assets/icons-src/`
-/// 内随仓库提交的 Phosphor 256px PNG（源图进源码，换机 clone 后可直接构建，
-/// 不依赖仓库外 devSource）→ ① CPU Lanczos3 生成密度桶 16/20/24/32/48 五档（运行时近 1:1 采样，
-/// 避免 256 大图 GPU 大比例缩放发糊）→ ② 256px 原档经 pngquant 压缩作兜底 →
-/// 生成 icons_gen.rs 内嵌双表。另含品牌 logo（assets/TitleBarLogo.png，多色，不重着色）。
 fn icons(manifest_dir: &std::path::Path, out_dir: &std::path::Path) {
     let list = manifest_dir.join("assets").join("icons.txt");
     println!("cargo:rerun-if-changed={}", list.display());
@@ -107,13 +94,8 @@ fn icons(manifest_dir: &std::path::Path, out_dir: &std::path::Path) {
     fs::write(&gen_path, manifest_rs).expect("write icons_gen.rs");
 }
 
-/// 密度桶档位（物理像素边长，业界经验：Android mipmap / Windows ico 多分辨率）：
-/// 16 = 1x 屏 13/14 逻辑px（WinUI caption 字形即 16 物理 px）；20 = 125%/150% DPI；
-/// 24 = 200% DPI；32 / 48 = 列表大图标与 4K 250% 兜底。
 const BUCKETS: [u32; 5] = [16, 20, 24, 32, 48];
 
-/// 256px 源 CPU Lanczos3 一次性下采样到 BUCKETS 各档，写 `{name}-{side}.png`。
-/// （构建期一次重采样，信息富余、质量远高于运行时 GPU 双线性。）
 fn buckets(
     src: &std::path::Path,
     out_icons: &std::path::Path,
@@ -134,7 +116,6 @@ fn buckets(
         .collect()
 }
 
-/// pngquant 压缩；失败（质量不达标 / 工具缺失）回退原样拷贝，不让构建挂死。
 fn quantize(src: &std::path::Path, dst: &std::path::Path) {
     let pngquant = [
         PathBuf::from(r"D:\dev\pngquant\pngquant.exe"),
@@ -167,7 +148,6 @@ fn quantize(src: &std::path::Path, dst: &std::path::Path) {
         .unwrap_or_else(|e| panic!("icon fallback copy {} failed: {e}", src.display()));
 }
 
-/// 依次探测：PATH（dev.bat 已注入）→ 固定绿色路径。
 fn find_windres() -> PathBuf {
     let candidates = [
         PathBuf::from("windres.exe"),

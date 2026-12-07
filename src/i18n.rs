@@ -787,6 +787,45 @@ pub fn t_for(zh: &'static str, en: bool) -> &'static str {
             "Connecting to {0} for the first time. The host identity cannot be verified.\n\nHost key fingerprint (SHA256):\n{1}\n\nTrust this host and continue?"
         }
 
+        "列目录" => "Directory listing",
+        "列目录失败：{0}" => "Directory listing failed: {0}",
+        "无会话" => "No session",
+        "操作被中止" => "Operation aborted",
+        "SHFileOperation 错误码 {0}" => "SHFileOperation error code {0}",
+        "密码加密失败：{0}" => "Failed to encrypt password: {0}",
+        "「{0}」密码加密失败：{1}" => "Failed to encrypt password for \"{0}\": {1}",
+        "主机尚未保存进存档" => "Host not saved to profiles yet",
+        "未命名主机" => "Unnamed host",
+        "记录未闭合（存档可能被截断），{0} 条记录不完整" => {
+            "Unclosed records (the store may be truncated); {0} record(s) incomplete"
+        }
+        "记录外存在游离字段 {0} 处（存档结构损坏）" => {
+            "{0} stray field(s) outside records (corrupted store structure)"
+        }
+        "存档结构无法识别（不是本程序写出的格式）" => {
+            "Unrecognized store structure (not written by this program)"
+        }
+        "密文 Base64 解码失败" => "Failed to Base64-decode the ciphertext",
+        "DPAPI 解密失败（Win32 错误码 {0}）" => {
+            "DPAPI decryption failed (Win32 error {0})"
+        }
+        "当前平台不支持凭据加密（DPAPI）" => {
+            "Credential encryption (DPAPI) is not supported on this platform"
+        }
+        "DPAPI CryptProtectData 失败（code {0}）" => "DPAPI CryptProtectData failed (code {0})",
+        "目录嵌套超过 {0} 层上限：{1}" => {
+            "Directory nesting exceeds the {0}-level limit: {1}"
+        }
+        "检测到目录环（符号链接/联接循环）：{0}" => {
+            "Directory loop detected (symlink/junction cycle): {0}"
+        }
+        "创建目标目录 {0} 失败：{1}" => "Failed to create target directory {0}: {1}",
+        "复制 {0} → {1} 失败：{2}" => "Failed to copy {0} → {1}: {2}",
+        "创建目录 {0} 失败：{1}" => "Failed to create directory {0}: {1}",
+        "打包接收端已断开（任务已暂停/取消/失败）" => {
+            "Packing receiver disconnected (task paused/cancelled/failed)"
+        }
+
         "关闭 {0}" => "Close {0}",
         "[远程]" => "[Remote]",
         "主机尚未保存进存档，指纹仅本会话生效" => {

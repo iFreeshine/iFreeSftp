@@ -1,6 +1,17 @@
 # 更新日志
 
-[English](CHANGELOG.md) | 简体中文
+[English](CHANGELOG.md) | [繁體中文](CHANGELOG.zh-TW.md) | [Русский](CHANGELOG.ru.md) | [Español](CHANGELOG.es.md) | [日本語](CHANGELOG.ja.md) | [Deutsch](CHANGELOG.de.md) | [한국어](CHANGELOG.ko.md) | [Français](CHANGELOG.fr.md) | [Português (Brasil)](CHANGELOG.pt-BR.md) | 简体中文
+
+## [0.9.4] - 2026-12-07
+
+### 变更
+
+- 依赖升级：egui 0.38、russh 0.66.1（含两个安全修复）、russh-sftp 4.0、wgpu 30.0.2；Rust 工具链 1.100.1
+
+### 修复
+
+- 界面提示文案全面接入语言字典，十种语言同步覆盖
+- 左侧最后一个标签页关闭行为与右侧一致（回空态引导页）
 
 ## [0.9.3] - 2026-12-02
 

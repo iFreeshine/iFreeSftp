@@ -182,8 +182,9 @@ pub fn append_to_disk(p: HostProfile) -> std::io::Result<()> {
     parse_into(&mut stored, &text);
 
     let mut new = p;
-    let cipher =
-        protect(&new.password).map_err(|e| std::io::Error::other(format!("密码加密失败：{e}")))?;
+    let cipher = protect(&new.password).map_err(|e| {
+        std::io::Error::other(crate::i18n::tfmt("密码加密失败：{0}", &[&e.to_string()]))
+    })?;
     new.password = cipher;
     stored.push(new);
     let (text, _) = serialize(&stored, false);
@@ -251,7 +252,7 @@ pub fn save_single_session(
     if !hit {
         return Err(std::io::Error::new(
             std::io::ErrorKind::NotFound,
-            "主机尚未保存进存档",
+            crate::i18n::t("主机尚未保存进存档"),
         ));
     }
 
@@ -282,7 +283,10 @@ fn serialize(hs: &[HostProfile], enc: bool) -> (String, Vec<String>) {
             match protect(&h.password) {
                 Ok(p) => p,
                 Err(e) => {
-                    skips.push(format!("「{}」密码加密失败：{e}", host_label(h)));
+                    skips.push(crate::i18n::tfmt(
+                        "「{0}」密码加密失败：{1}",
+                        &[&host_label(h), &e.to_string()],
+                    ));
                     continue;
                 }
             }
@@ -347,7 +351,7 @@ fn host_label(h: &HostProfile) -> String {
     } else if !h.host.is_empty() {
         h.host.clone()
     } else {
-        "未命名主机".to_owned()
+        crate::i18n::t("未命名主机").to_owned()
     }
 }
 
@@ -426,15 +430,19 @@ fn parse_into_report(out: &mut Vec<HostProfile>, text: &str) -> Option<String> {
         unclosed += 1;
     }
     if unclosed > 0 {
-        return Some(format!(
-            "记录未闭合（存档可能被截断），{unclosed} 条记录不完整"
+        return Some(crate::i18n::tfmt(
+            "记录未闭合（存档可能被截断），{0} 条记录不完整",
+            &[&unclosed.to_string()],
         ));
     }
     if stray > 0 {
-        return Some(format!("记录外存在游离字段 {stray} 处（存档结构损坏）"));
+        return Some(crate::i18n::tfmt(
+            "记录外存在游离字段 {0} 处（存档结构损坏）",
+            &[&stray.to_string()],
+        ));
     }
     if out.is_empty() && !text.trim().is_empty() && !text.contains("\"hosts\"") {
-        return Some("存档结构无法识别（不是本程序写出的格式）".to_owned());
+        return Some(crate::i18n::t("存档结构无法识别（不是本程序写出的格式）").to_owned());
     }
     None
 }
@@ -583,7 +591,10 @@ fn protect(password: &str) -> Result<String, String> {
             )
         };
         if ok == 0 || out.data.is_null() || out.cb == 0 {
-            return Err(format!("DPAPI CryptProtectData 失败（code {ok}）"));
+            return Err(crate::i18n::tfmt(
+                "DPAPI CryptProtectData 失败（code {0}）",
+                &[&ok.to_string()],
+            ));
         }
         let cipher = unsafe { std::slice::from_raw_parts(out.data, out.cb as usize) };
         let b64 = base64_encode(cipher);
@@ -594,7 +605,7 @@ fn protect(password: &str) -> Result<String, String> {
     {
 
         let _ = password;
-        Err("当前平台不支持凭据加密（DPAPI）".to_owned())
+        Err(crate::i18n::t("当前平台不支持凭据加密（DPAPI）").to_owned())
     }
 }
 
@@ -605,7 +616,7 @@ fn unprotect(stored: &str) -> String {
     #[cfg(windows)]
     {
         let Some(cipher) = base64_decode(&stored[ENC_PREFIX.len()..]) else {
-            push_decrypt_fail_log("密文 Base64 解码失败");
+            push_decrypt_fail_log(crate::i18n::t("密文 Base64 解码失败"));
             return stored.to_owned();
         };
         let input = CryptBlob {
@@ -631,7 +642,10 @@ fn unprotect(stored: &str) -> String {
         if ok == 0 || out.data.is_null() || out.cb == 0 {
 
             let e = unsafe { GetLastError() };
-            push_decrypt_fail_log(&format!("DPAPI 解密失败（Win32 错误码 {e}）"));
+            push_decrypt_fail_log(&crate::i18n::tfmt(
+                "DPAPI 解密失败（Win32 错误码 {0}）",
+                &[&e.to_string()],
+            ));
             return stored.to_owned();
         }
         let plain = unsafe { std::slice::from_raw_parts(out.data, out.cb as usize) };
@@ -660,7 +674,7 @@ fn unprotect_checked(stored: &str) -> Credential {
     if s.starts_with(ENC_PREFIX) {
         #[cfg(not(windows))]
         {
-            push_decrypt_fail_log("当前平台不支持凭据加密（DPAPI）");
+            push_decrypt_fail_log(crate::i18n::t("当前平台不支持凭据加密（DPAPI）"));
         }
         Credential::Unavailable
     } else {

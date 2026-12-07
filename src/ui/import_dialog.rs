@@ -405,7 +405,7 @@ pub(crate) fn draw(ui: &mut egui::Ui, st: &mut State, p: &theme::Palette) {
 
                     let mut warns: Vec<String> = Vec::new();
                     for (k, code) in &errors {
-                        warns.push(format!("{}：{}", k.label(), t(err_text(code))));
+                        warns.push(format!("{}：{}", t(k.label()), t(err_text(code))));
                     }
                     if truncated > 0 {
                         warns.push(tfmt(
@@ -542,7 +542,7 @@ pub(crate) fn draw(ui: &mut egui::Ui, st: &mut State, p: &theme::Palette) {
                         painter.text(
                             Pos2::new(x, dy),
                             Align2::LEFT_CENTER,
-                            format!("{}: {}", k.label(), t(err_text(code))),
+                            format!("{}: {}", t(k.label()), t(err_text(code))),
                             theme::font_small(),
                             p.text_secondary,
                         );

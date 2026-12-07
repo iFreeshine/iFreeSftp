@@ -302,9 +302,9 @@ pub fn delete_to_bin(path: &Path) -> Result<(), String> {
         if code == 0 && op.fAnyOperationsAborted == 0 {
             Ok(())
         } else if op.fAnyOperationsAborted != 0 {
-            Err("操作被中止".into())
+            Err(t("操作被中止").into())
         } else {
-            Err(format!("SHFileOperation 错误码 {code}"))
+            Err(tfmt("SHFileOperation 错误码 {0}", &[&code.to_string()]))
         }
     }
     #[cfg(not(windows))]

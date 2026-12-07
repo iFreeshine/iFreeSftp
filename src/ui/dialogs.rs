@@ -357,7 +357,15 @@ impl Default for Settings {
 }
 
 fn lang_write_back(loaded: &str, picked_code: &str) -> String {
-    if crate::i18n::Lang::from_code(loaded) == crate::i18n::Lang::from_code(picked_code) {
+    if picked_code == loaded {
+        loaded.to_owned()
+    } else if crate::locales::external_codes()
+        .iter()
+        .any(|&c| c == picked_code)
+    {
+
+        picked_code.to_owned()
+    } else if crate::i18n::Lang::from_code(loaded) == crate::i18n::Lang::from_code(picked_code) {
         loaded.to_owned()
     } else {
         picked_code.to_owned()

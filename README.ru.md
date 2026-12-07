@@ -1,10 +1,10 @@
 # iFreeSftp
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Español](README.es.md) | Русский
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Español](README.es.md) | Русский | [Deutsch](README.de.md) | [한국어](README.ko.md) | [Français](README.fr.md) | [Português (Brasil)](README.pt-BR.md)
 
 Десктопный SFTP-клиент для Windows и Linux — две панели, множество вкладок, быстро, безопасно и полностью бесплатно. Нативная реализация на Rust + egui, один файл, без комплектных сред выполнения.
 
-![Version](https://img.shields.io/badge/version-0.9.3-4C8BF5) ![License](https://img.shields.io/badge/license-AGPL--3.0-4C8BF5) ![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux-4C8BF5)
+![Version](https://img.shields.io/badge/version-0.9.4-4C8BF5) ![License](https://img.shields.io/badge/license-AGPL--3.0-4C8BF5) ![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux-4C8BF5)
 
 Сайт <https://ifrees.top> · Релизы <https://github.com/iFreeshine/iFreeSftp/releases> · Получить код регистрации <https://ko-fi.com/ifrees/commissions?commissionAlias=61b90e1115>
 

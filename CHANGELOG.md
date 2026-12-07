@@ -1,6 +1,17 @@
 # Changelog
 
-English | [简体中文](CHANGELOG.zh-CN.md)
+English | [简体中文](CHANGELOG.zh-CN.md) | [繁體中文](CHANGELOG.zh-TW.md) | [Русский](CHANGELOG.ru.md) | [Español](CHANGELOG.es.md) | [日本語](CHANGELOG.ja.md) | [Deutsch](CHANGELOG.de.md) | [한국어](CHANGELOG.ko.md) | [Français](CHANGELOG.fr.md) | [Português (Brasil)](CHANGELOG.pt-BR.md)
+
+## [0.9.4] - 2026-12-07
+
+### Changed
+
+- Dependency upgrades: egui 0.38, russh 0.66.1 (with two security fixes), russh-sftp 4.0, wgpu 30.0.2; Rust toolchain 1.100.1
+
+### Fixed
+
+- UI messages are now fully covered by the language dictionary across all ten languages
+- Closing the last tab on the left pane now behaves like the right pane (returns to the empty-state guide)
 
 ## [0.9.3] - 2026-12-02
 

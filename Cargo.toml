@@ -12,9 +12,29 @@ egui.workspace = true
 # 仅 PNG 解码用（图标管线 D-014）；离线缓存已有 0.25.10
 image = { version = "0.25", default-features = false, features = ["png"] }
 # SSH/SFTP（D-011）：ring 后端（默认 aws-lc-rs 在 windows-gnu 不可用）；
-# rsa feature 保住 RSA 主机密钥/算法协商；压缩 flate2 暂不启用。
-russh = { version = "0.65", default-features = false, features = ["ring", "rsa"] }
-russh-sftp = "3.0"
+# 压缩 flate2 暂不启用。0.66 起算法全部 feature 化（#849）——下方清单 =
+# 0.65 内建等价（AES 三模式 cipher / DH+ECDH kex / ECDSA+RSA key /
+# 加密私钥 key-encryption / SHA1 签名 hash-sha1）+ 0.66 新增后量子面
+# （mlkem768/1024 纯态与 nistp 混合、sntrup761x25519、mldsa 主机密钥）。
+russh = { version = "0.66", default-features = false, features = [
+    "ring",
+    "cipher-aes-cbc",
+    "cipher-aes-ctr",
+    "cipher-aes-gcm",
+    "kex-dh",
+    "kex-ecdh",
+    "kex-mlkem",
+    "kex-mlkem-nistp",
+    "kex-sntrup",
+    "key-ecdsa",
+    "key-mldsa",
+    "key-rsa",
+    "key-encryption",
+    "hash-sha1",
+] }
+# 4.0：jiff 换 chrono（我们不消费其时间类型）+ FileMode 重构 + readdir 出错
+# 关句柄/文件类型按值/attrs 扩展属性解码修复；raw-string（非 UTF-8 路径）暂不启用。
+russh-sftp = "4.0"
 # 仅自建工作线程 runtime + 超时用（连接/认证包一层 timeout）
 tokio = { version = "1", default-features = false, features = ["rt", "time"] }
 # 本地文件校验码（T5 校验码弹窗；russh ring 后端已在依赖树中，直接引用 digest）
@@ -93,18 +113,18 @@ resolver = "3"
 
 [workspace.package]
 # 版本基线（2026-10-31 定案）：构建版本号全部从 0.9.0 起步。
-version = "0.9.3"
+version = "0.9.4"
 edition = "2024"
 rust-version = "1.99"
 
 [workspace.dependencies]
-# UI 栈：egui 0.37 / wgpu 30 兼容线，2026-10-28 复核
-eframe = "0.37.0"
-egui = "0.37.0"
-egui-winit = "0.37.0"
-egui-wgpu = "0.37.0"
-egui_extras = "0.37.0"
-wgpu = "30.0.1"
+# UI 栈：egui 0.38 / wgpu 30 兼容线，2026-12-04 升级复核
+eframe = "0.38.0"
+egui = "0.38.0"
+egui-winit = "0.38.0"
+egui-wgpu = "0.38.0"
+egui_extras = "0.38.0"
+wgpu = "30.0.2"
 
 [profile.release]
 lto = "thin"

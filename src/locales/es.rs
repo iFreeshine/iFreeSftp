@@ -930,6 +930,51 @@ pub fn tr(zh: &str) -> Option<&'static str> {
                 "Esta compilación desde el código fuente no incluye el componente de copia directa entre servidores; transfiera en dos pasos (primero descargue a local, luego suba al destino)",
             )
         }
+
+        "列目录" => Some("Listado de directorios"),
+        "列目录失败：{0}" => Some("Error al listar el directorio: {0}"),
+        "无会话" => Some("Sin sesión"),
+        "操作被中止" => Some("Operación anulada"),
+        "SHFileOperation 错误码 {0}" => Some("Código de error de SHFileOperation: {0}"),
+        "密码加密失败：{0}" => Some("Error al cifrar la contraseña: {0}"),
+        "「{0}」密码加密失败：{1}" => {
+            Some("Error al cifrar la contraseña de \"{0}\": {1}")
+        }
+        "主机尚未保存进存档" => Some("El host aún no se ha guardado en el almacén"),
+        "未命名主机" => Some("Host sin nombre"),
+        "记录未闭合（存档可能被截断），{0} 条记录不完整" => Some(
+            "Registros sin cerrar (el almacén puede estar truncado); {0} registros incompletos",
+        ),
+        "记录外存在游离字段 {0} 处（存档结构损坏）" => {
+            Some("{0} campos sueltos fuera de los registros (estructura del almacén dañada)")
+        }
+        "存档结构无法识别（不是本程序写出的格式）" => {
+            Some("Estructura del almacén no reconocida (no fue escrita por este programa)")
+        }
+        "密文 Base64 解码失败" => Some("Error al decodificar el texto cifrado en Base64"),
+        "DPAPI 解密失败（Win32 错误码 {0}）" => {
+            Some("Error al descifrar con DPAPI (código de error Win32 {0})")
+        }
+        "当前平台不支持凭据加密（DPAPI）" => {
+            Some("El cifrado de credenciales (DPAPI) no es compatible con esta plataforma")
+        }
+        "DPAPI CryptProtectData 失败（code {0}）" => {
+            Some("Error de DPAPI CryptProtectData (code {0})")
+        }
+        "目录嵌套超过 {0} 层上限：{1}" => {
+            Some("El anidamiento de directorios supera el límite de {0} niveles: {1}")
+        }
+        "检测到目录环（符号链接/联接循环）：{0}" => {
+            Some("Se detectó un bucle de directorios (ciclo de enlaces simbólicos/junctions): {0}")
+        }
+        "创建目标目录 {0} 失败：{1}" => {
+            Some("Error al crear el directorio de destino {0}: {1}")
+        }
+        "复制 {0} → {1} 失败：{2}" => Some("Error al copiar {0} → {1}: {2}"),
+        "创建目录 {0} 失败：{1}" => Some("Error al crear el directorio {0}: {1}"),
+        "打包接收端已断开（任务已暂停/取消/失败）" => {
+            Some("El receptor de empaquetado se desconectó (tarea pausada, cancelada o fallida)")
+        }
         _ => None,
     }
 }

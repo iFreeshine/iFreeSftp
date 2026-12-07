@@ -1,10 +1,10 @@
 # iFreeSftp
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Русский](README.ru.md) | Español | [日本語](README.ja.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Русский](README.ru.md) | Español | [日本語](README.ja.md) | [Deutsch](README.de.md) | [한국어](README.ko.md) | [Français](README.fr.md) | [Português (Brasil)](README.pt-BR.md)
 
 Cliente SFTP de escritorio para Windows y Linux — dos paneles, múltiples pestañas, rápido, seguro y totalmente gratis. Implementación nativa en Rust + egui, un solo archivo, sin runtimes incluidos.
 
-![Version](https://img.shields.io/badge/version-0.9.3-4C8BF5) ![License](https://img.shields.io/badge/license-AGPL--3.0-4C8BF5) ![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux-4C8BF5)
+![Version](https://img.shields.io/badge/version-0.9.4-4C8BF5) ![License](https://img.shields.io/badge/license-AGPL--3.0-4C8BF5) ![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux-4C8BF5)
 
 Sitio web <https://ifrees.top> · Descargas <https://github.com/iFreeshine/iFreeSftp/releases> · Obtener un código de registro <https://ko-fi.com/ifrees/commissions?commissionAlias=61b90e1115>
 

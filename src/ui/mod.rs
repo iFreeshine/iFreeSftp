@@ -1870,7 +1870,11 @@ fn apply_ssh_event(st: &mut State, ctx: &egui::Context, side: usize, sid: u64, e
                 } else if let Some(tab) = find_remote_tab_mut(st, side, tab_id) {
                     tab.wait = None;
                     tab.pane.loading = false;
-                    tab.pane.msg = Some(format!("{what}失败：{msg}"));
+                    tab.pane.msg = Some(if what == "连接" {
+                        tfmt("连接失败：{0}", &[&msg])
+                    } else {
+                        tfmt("列目录失败：{0}", &[&msg])
+                    });
                 }
             }
         }
@@ -3444,18 +3448,18 @@ fn finish_close_tab(st: &mut State, side: usize, tab_id: u32) {
             .collect();
         if merged.is_empty() {
 
+            let id = st.next_tab_id;
+            st.next_tab_id += 1;
             if side == 0 {
                 let mut pane = panes::FilePane::default();
-                crate::local::navigate_root(&mut pane);
-                let id = st.next_tab_id;
-                st.next_tab_id += 1;
+                pane.empty = true;
+                pane.empty_title = t("先选择一个主机").to_owned();
+                pane.empty_sub = t("选择要浏览的本地或远端文件系统").to_owned();
                 st.locals[side] = LocalSide {
                     tabs: vec![LocalTab { id, pane }],
                     active: Some(id),
                 };
             } else {
-                let id = st.next_tab_id;
-                st.next_tab_id += 1;
                 let mut rt = placeholder_remote_tab(id);
                 rt.pane.empty_title = t("先选择一个主机").to_owned();
                 rt.pane.empty_sub = t("选择要浏览的本地或远端文件系统").to_owned();

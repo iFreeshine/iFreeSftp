@@ -958,7 +958,7 @@ async fn worker(
                     }
                     None => {
                         for path in paths {
-                            let _ = etx.send(stat_ev(path, Err("无会话".to_owned())));
+                            let _ = etx.send(stat_ev(path, Err(t("无会话").to_owned())));
                         }
                     }
                 }
