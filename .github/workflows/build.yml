@@ -1,0 +1,32 @@
+# 开源仓库 CI：push / PR 时编译 + 测试验证
+# 正式发布产物由维护者另行构建后手动上传 GitHub Release，CI 不产出发布构建。
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.99'
+          targets: x86_64-pc-windows-gnu
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build (Debug)
+        shell: pwsh
+        run: cargo build --locked
+
+      - name: Test
+        shell: pwsh
+        run: cargo test --locked

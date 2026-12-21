@@ -1,0 +1,75 @@
+[package]
+name = "ifreesftp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "iFreeSftp desktop SFTP client (Rust + egui)"
+
+[dependencies]
+eframe.workspace = true
+egui.workspace = true
+# PNG 解码（图标管线）
+image = { version = "0.25", default-features = false, features = ["png"] }
+# SSH/SFTP：ring 后端（兼容 windows-gnu），启用常用算法与后量子 kex/key 特性
+russh = { version = "0.66", default-features = false, features = [
+    "ring",
+    "cipher-aes-cbc",
+    "cipher-aes-ctr",
+    "cipher-aes-gcm",
+    "kex-dh",
+    "kex-ecdh",
+    "kex-mlkem",
+    "kex-mlkem-nistp",
+    "kex-sntrup",
+    "key-ecdsa",
+    "key-mldsa",
+    "key-rsa",
+    "key-encryption",
+    "hash-sha1",
+] }
+russh-sftp = "4.0"
+# 工作线程 runtime 与超时控制
+tokio = { version = "1", default-features = false, features = ["rt", "time"] }
+# 本地文件校验码
+ring = "0.17"
+# 右键菜单粘贴：读剪贴板
+arboard = "3"
+# tar 打包/解包（纯 Rust 内嵌实现，零 C 依赖）
+tar = "0.4.46"
+flate2 = "1.1.10"
+# 保留修改时间：下载结算点设本地文件 mtime
+filetime = "0.2.29"
+# 批量并发 STAT 预检（join_all）
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+# 编辑器语法高亮：two-face 扩展语法集 + syntect 纯 Rust fancy 后端
+two-face = { version = "0.5.3", default-features = false, features = ["syntect-default-fancy"] }
+
+# 非 Windows 本地删除进回收站（Linux 走 FreeDesktop Trash，macOS 走 NSWorkspace）
+[target.'cfg(not(windows))'.dependencies]
+trash = "5"
+
+[build-dependencies]
+# 构建期图标密度桶下采样
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[workspace]
+resolver = "3"
+
+[workspace.package]
+version = "0.9.5"
+edition = "2024"
+rust-version = "1.99"
+
+[workspace.dependencies]
+eframe = "0.38.0"
+egui = "0.38.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
