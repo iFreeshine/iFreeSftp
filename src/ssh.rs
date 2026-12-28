@@ -354,6 +354,8 @@ fn run(
 pub(crate) struct SftpConn {
     _handle: russh::client::Handle<Handler>,
     pub(crate) sftp: russh_sftp::client::SftpSession,
+
+    kex: Option<String>,
 }
 
 impl SftpConn {
@@ -427,6 +429,8 @@ struct FpGate {
     confirmed: Arc<Mutex<Option<String>>>,
 
     denied: Arc<Mutex<bool>>,
+
+    kex: Arc<Mutex<Option<String>>>,
 }
 
 impl FpGate {
@@ -440,6 +444,7 @@ impl FpGate {
             etx,
             confirmed: Arc::new(Mutex::new(None)),
             denied: Arc::new(Mutex::new(false)),
+            kex: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -453,6 +458,7 @@ impl FpGate {
             etx: tx,
             confirmed: Arc::new(Mutex::new(None)),
             denied: Arc::new(Mutex::new(false)),
+            kex: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -472,6 +478,7 @@ impl FpGate {
             etx,
             confirmed,
             denied,
+            kex: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -485,6 +492,7 @@ impl FpGate {
             etx: tx,
             confirmed: Arc::new(Mutex::new(None)),
             denied,
+            kex: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -522,6 +530,17 @@ impl russh::client::Handler for Handler {
             }
             FpMode::Interactive => self.interactive_check(&presented),
         }
+    }
+
+    async fn kex_done(
+        &mut self,
+        _shared_secret: Option<&[u8]>,
+        names: &russh::Names,
+        _session: &mut russh::client::Session,
+    ) -> Result<(), Self::Error> {
+        let kex: &str = names.kex.as_ref();
+        *self.fp.kex.lock().unwrap() = Some(kex.to_owned());
+        Ok(())
     }
 }
 
@@ -632,9 +651,12 @@ pub(crate) async fn connect_sftp_interactive(
         ),
     };
     match connect_sftp_with(host, port, user, auth, handler).await {
-        Ok(_) => {
+        Ok(conn) => {
             let _ = etx.send(Ev::Log {
                 msg: tfmt("已连接 {0}", &[&host.to_string()]),
+            });
+            let _ = etx.send(Ev::Log {
+                msg: kex_diag_line(conn.kex.as_deref()),
             });
             Ok(confirmed.lock().unwrap().clone())
         }
@@ -667,6 +689,38 @@ pub(crate) async fn connect_sftp_silent(
     }
 }
 
+fn is_pq_kex(kex: &str) -> bool {
+    matches!(
+        kex,
+        "mlkem768x25519-sha256"
+            | "mlkem768nistp256-sha256"
+            | "mlkem1024nistp384-sha384"
+            | "sntrup761x25519-sha512"
+            | "sntrup761x25519-sha512@openssh.com"
+    )
+}
+
+fn prefer_pq_kex(config: &mut russh::client::Config) {
+    let mut pref = russh::Preferred::DEFAULT.clone();
+    let mut kex = Vec::with_capacity(pref.kex.len());
+    kex.push(russh::kex::MLKEM768X25519_SHA256);
+    for name in pref.kex.iter().copied() {
+        if name != russh::kex::MLKEM768X25519_SHA256 {
+            kex.push(name);
+        }
+    }
+    pref.kex = std::borrow::Cow::Owned(kex);
+    config.preferred = pref;
+}
+
+fn kex_diag_line(kex: Option<&str>) -> String {
+    match kex {
+        Some(k) if is_pq_kex(k) => tfmt("连接诊断：KEX={0}（{1}）", &[&k, &t("后量子混合")]),
+        Some(k) => tfmt("连接诊断：KEX={0}（{1}）", &[&k, &t("非后量子协商")]),
+        None => tfmt("连接诊断：KEX={0}（{1}）", &[&"unknown", &t("非后量子协商")]),
+    }
+}
+
 pub(crate) async fn connect_sftp_with(
     host: &str,
     port: u16,
@@ -674,12 +728,12 @@ pub(crate) async fn connect_sftp_with(
     auth: &Auth,
     handler: Handler,
 ) -> Result<SftpConn, ConnErr> {
-    let config = russh::client::Config {
-        nodelay: true,
-        inactivity_timeout: None,
-        keepalive_interval: keepalive_interval(),
-        ..Default::default()
-    };
+    let mut config = russh::client::Config::default();
+    config.nodelay = true;
+    config.inactivity_timeout = None;
+    config.keepalive_interval = keepalive_interval();
+    prefer_pq_kex(&mut config);
+    let kex = handler.fp.kex.clone();
     let addr = (host.to_owned(), port);
     let mut handle = match connect_timeout() {
         Some(t) => tokio::time::timeout(t, russh::client::connect(Arc::new(config), addr, handler))
@@ -727,6 +781,7 @@ pub(crate) async fn connect_sftp_with(
     Ok(SftpConn {
         _handle: handle,
         sftp,
+        kex: kex.lock().unwrap().clone(),
     })
 }
 
@@ -846,6 +901,9 @@ async fn worker(
                         set_exec_fingerprint(&exec_spec, confirmed.clone());
                         let _ = etx.send(Ev::Log {
                             msg: format!("[{label}] {}", tfmt("已连接 {0}", &[&host])),
+                        });
+                        let _ = etx.send(Ev::Log {
+                            msg: format!("[{label}] {}", kex_diag_line(conn.kex.as_deref())),
                         });
                         let _ = etx.send(Ev::Connected {
                             label: label.clone(),
@@ -1506,12 +1564,11 @@ async fn exec_cached(
 }
 
 async fn exec_connect(spec: &ExecSpec) -> Result<russh::client::Handle<Handler>, String> {
-    let config = russh::client::Config {
-        nodelay: true,
-        inactivity_timeout: None,
-        keepalive_interval: keepalive_interval(),
-        ..Default::default()
-    };
+    let mut config = russh::client::Config::default();
+    config.nodelay = true;
+    config.inactivity_timeout = None;
+    config.keepalive_interval = keepalive_interval();
+    prefer_pq_kex(&mut config);
     let addr = (spec.host.clone(), spec.port);
 
     let handler = Handler {
@@ -2228,5 +2285,69 @@ mod cr7_s4_tests {
         assert_eq!(*req, 42);
         assert_eq!(*exit, -1, "无档案按失败归一，不假成功");
         assert!(!err.is_empty(), "失败原因留痕");
+    }
+}
+
+#[cfg(test)]
+mod pq_kex_tests {
+    use super::*;
+
+    #[test]
+    fn prefer_pq_kex_puts_mlkem_first_and_keeps_extensions() {
+        let mut cfg = russh::client::Config::default();
+        prefer_pq_kex(&mut cfg);
+        assert_eq!(
+            cfg.preferred.kex.first(),
+            Some(&russh::kex::MLKEM768X25519_SHA256)
+        );
+        let names: Vec<&str> = cfg
+            .preferred
+            .kex
+            .iter()
+            .map(|k| {
+                let s: &str = k.as_ref();
+                s
+            })
+            .collect();
+        assert!(names.contains(&"ext-info-c"));
+        assert!(names.contains(&"kex-strict-c-v00@openssh.com"));
+        assert_eq!(
+            names.iter().filter(|n| **n == "mlkem768x25519-sha256").count(),
+            1,
+            "置顶后不得重复出现"
+        );
+    }
+
+    #[test]
+    fn pq_kex_classification() {
+        for k in [
+            "mlkem768x25519-sha256",
+            "mlkem768nistp256-sha256",
+            "mlkem1024nistp384-sha384",
+            "sntrup761x25519-sha512",
+            "sntrup761x25519-sha512@openssh.com",
+        ] {
+            assert!(is_pq_kex(k), "{k} 应判为后量子");
+        }
+        for k in [
+            "curve25519-sha256",
+            "ecdh-sha2-nistp256",
+            "diffie-hellman-group14-sha256",
+        ] {
+            assert!(!is_pq_kex(k), "{k} 应判为非后量子");
+        }
+    }
+
+    #[test]
+    fn kex_diag_line_marks_pq_and_classical() {
+        let pq = kex_diag_line(Some("mlkem768x25519-sha256"));
+        assert!(pq.contains("mlkem768x25519-sha256"));
+        assert!(pq.contains(crate::i18n::t("后量子混合")));
+        let classical = kex_diag_line(Some("curve25519-sha256"));
+        assert!(classical.contains("curve25519-sha256"));
+        assert!(classical.contains(crate::i18n::t("非后量子协商")));
+        let unknown = kex_diag_line(None);
+        assert!(unknown.contains("unknown"));
+        assert!(unknown.contains(crate::i18n::t("非后量子协商")));
     }
 }

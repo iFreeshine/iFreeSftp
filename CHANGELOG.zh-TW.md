@@ -2,6 +2,18 @@
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md) | 繁體中文 | [Русский](CHANGELOG.ru.md) | [Español](CHANGELOG.es.md) | [日本語](CHANGELOG.ja.md) | [Deutsch](CHANGELOG.de.md) | [한국어](CHANGELOG.ko.md) | [Français](CHANGELOG.fr.md) | [Português (Brasil)](CHANGELOG.pt-BR.md)
 
+## [0.9.6] - 2026-12-28
+
+### 新增
+
+- 後量子金鑰交換優先協商：`mlkem768x25519-sha256` 置於協商順序首位
+- Windows 執行檔中繼資料補全；完善 `asInvoker` 清單；保留現有應用程式圖示
+
+### 變更
+
+- 依賴升級
+- UI 改善
+
 ## [0.9.5] - 2026-12-21
 
 ### 新增

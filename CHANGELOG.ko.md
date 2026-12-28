@@ -2,6 +2,18 @@
 
 English | [简体中文](CHANGELOG.zh-CN.md) | [繁體中文](CHANGELOG.zh-TW.md) | [Русский](CHANGELOG.ru.md) | [Español](CHANGELOG.es.md) | [日本語](CHANGELOG.ja.md) | [Deutsch](CHANGELOG.de.md) | 한국어 | [Français](CHANGELOG.fr.md) | [Português (Brasil)](CHANGELOG.pt-BR.md)
 
+## [0.9.6] - 2026-12-28
+
+### 추가
+
+- 포스트 양자 키 교환 우선 협상: `mlkem768x25519-sha256`을 협상 순서 최상단에 배치
+- Windows 실행 파일 메타데이터 보완; `asInvoker` 매니페스트 개선; 기존 앱 아이콘 유지
+
+### 변경
+
+- 종속성 업그레이드
+- UI 개선
+
 ## [0.9.5] - 2026-12-21
 
 ### 추가

@@ -2,6 +2,18 @@
 
 [English](CHANGELOG.md) | [繁體中文](CHANGELOG.zh-TW.md) | [Русский](CHANGELOG.ru.md) | [Español](CHANGELOG.es.md) | [日本語](CHANGELOG.ja.md) | [Deutsch](CHANGELOG.de.md) | [한국어](CHANGELOG.ko.md) | [Français](CHANGELOG.fr.md) | [Português (Brasil)](CHANGELOG.pt-BR.md) | 简体中文
 
+## [0.9.6] - 2026-12-28
+
+### 新增
+
+- 后量子密钥交换优先协商：`mlkem768x25519-sha256` 置于协商顺序首位
+- Windows 可执行文件元数据补全；完善`asInvoker` 清单；保留现有应用图标
+
+### 变更
+
+- 依赖升级
+- UI改善
+
 ## [0.9.5] - 2026-12-21
 
 ### 新增

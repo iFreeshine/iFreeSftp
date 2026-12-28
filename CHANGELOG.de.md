@@ -2,6 +2,18 @@
 
 English | [简体中文](CHANGELOG.zh-CN.md) | [繁體中文](CHANGELOG.zh-TW.md) | [Русский](CHANGELOG.ru.md) | [Español](CHANGELOG.es.md) | [日本語](CHANGELOG.ja.md) | Deutsch | [한국어](CHANGELOG.ko.md) | [Français](CHANGELOG.fr.md) | [Português (Brasil)](CHANGELOG.pt-BR.md)
 
+## [0.9.6] - 2026-12-28
+
+### Neu
+
+- Bevorzugte post-quantische Schlüsselvereinbarung: `mlkem768x25519-sha256` an erster Stelle der Aushandlungsreihenfolge
+- Windows-Executable-Metadaten ergänzt; `asInvoker`-Manifest verbessert; bestehendes App-Icon erhalten
+
+### Geändert
+
+- Abhängigkeits-Upgrades
+- UI-Verbesserungen
+
 ## [0.9.5] - 2026-12-21
 
 ### Neu

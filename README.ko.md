@@ -4,7 +4,7 @@
 
 Windows 및 Linux용 듀얼 패인·멀티 탭 SFTP 클라이언트 — 빠르고, 안전하며, 완전히 무료입니다. Rust + egui 네이티브 구현, 단일 파일 바이너리, 번들 런타임 없음.
 
-![Version](https://img.shields.io/badge/version-0.9.5-4C8BF5) ![License](https://img.shields.io/badge/license-AGPL--3.0-4C8BF5) ![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux-4C8BF5)
+![Version](https://img.shields.io/badge/version-0.9.6-4C8BF5) ![License](https://img.shields.io/badge/license-AGPL--3.0-4C8BF5) ![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux-4C8BF5)
 
 웹사이트 <https://ifrees.top> · 릴리스 <https://github.com/iFreeshine/iFreeSftp/releases> · 등록 코드 받기 <https://ko-fi.com/ifrees/commissions?commissionAlias=61b90e1115>
 

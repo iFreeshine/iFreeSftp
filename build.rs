@@ -15,12 +15,61 @@ fn main() {
 
     let icon = manifest_dir.join("assets").join("AppIcon.ico");
     println!("cargo:rerun-if-changed={}", icon.display());
+    let cargo_toml = manifest_dir.join("Cargo.toml");
+    println!("cargo:rerun-if-changed={}", cargo_toml.display());
+
+    let version = env::var("CARGO_PKG_VERSION").expect("CARGO_PKG_VERSION");
+    let (ver4, verstr) = version_parts(&version);
+
+    let manifest = out_dir.join("app.manifest");
+    fs::write(&manifest, MANIFEST_XML).expect("write app.manifest");
 
     let rc = out_dir.join("app_icon.rc");
     let obj = out_dir.join("app_icon.o");
 
     let icon_str = icon.to_string_lossy().replace('\\', "/");
-    fs::write(&rc, format!("1 ICON \"{icon_str}\"\n")).expect("write app_icon.rc");
+    let manifest_str = manifest.to_string_lossy().replace('\\', "/");
+
+    let rc_src = format!(
+        r#"#pragma code_page(65001)
+1 ICON "{icon}"
+1 24 "{manifest}"
+
+1 VERSIONINFO
+FILEVERSION {ver4}
+PRODUCTVERSION {ver4}
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904b0"
+    BEGIN
+      VALUE "CompanyName", "iFrees"
+      VALUE "FileDescription", "iFreeSftp SFTP Client"
+      VALUE "FileVersion", "{verstr}"
+      VALUE "InternalName", "ifreesftp"
+      VALUE "LegalCopyright", "Copyright © 2026 ifrees.top"
+      VALUE "OriginalFilename", "ifreesftp.exe"
+      VALUE "ProductName", "iFreeSftp"
+      VALUE "ProductVersion", "{verstr}"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END
+"#,
+        icon = icon_str,
+        manifest = manifest_str,
+        ver4 = ver4,
+        verstr = verstr,
+    );
+    fs::write(&rc, rc_src).expect("write app_icon.rc");
 
     let windres = find_windres();
     let status = Command::new(&windres)
@@ -29,10 +78,36 @@ fn main() {
         .status()
         .unwrap_or_else(|e| panic!("spawn {} failed: {e}", windres.display()));
     if !status.success() {
-        panic!("windres failed to compile {icon_str}");
+        panic!("windres failed to compile {}", rc.display());
     }
 
     println!("cargo:rustc-link-arg-bins={}", obj.display());
+}
+
+const MANIFEST_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges>
+        <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+</assembly>
+"#;
+
+fn version_parts(version: &str) -> (String, String) {
+    let core = version.split(['-', '+']).next().unwrap_or(version);
+    let mut nums = [0u32; 4];
+    for (i, part) in core.split('.').take(4).enumerate() {
+        nums[i] = part
+            .parse()
+            .unwrap_or_else(|_| panic!("invalid Cargo version: {version}"));
+    }
+    (
+        format!("{},{},{},{}", nums[0], nums[1], nums[2], nums[3]),
+        format!("{}.{}.{}.{}", nums[0], nums[1], nums[2], nums[3]),
+    )
 }
 
 fn icons(manifest_dir: &std::path::Path, out_dir: &std::path::Path) {

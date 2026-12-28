@@ -2,6 +2,18 @@
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md) | [繁體中文](CHANGELOG.zh-TW.md) | [Русский](CHANGELOG.ru.md) | Español | [日本語](CHANGELOG.ja.md) | [Deutsch](CHANGELOG.de.md) | [한국어](CHANGELOG.ko.md) | [Français](CHANGELOG.fr.md) | [Português (Brasil)](CHANGELOG.pt-BR.md)
 
+## [0.9.6] - 2026-12-28
+
+### Añadidos
+
+- Negociación prioritaria de intercambio de claves poscuántico: `mlkem768x25519-sha256` colocado primero en el orden de negociación
+- Metadatos del ejecutable de Windows completados; manifiesto `asInvoker` mejorado; icono actual de la aplicación conservado
+
+### Cambios
+
+- Actualización de dependencias
+- Mejoras de interfaz
+
 ## [0.9.5] - 2026-12-21
 
 ### Añadidos

@@ -60,6 +60,29 @@ fn function_buttons(ui: &mut egui::Ui, rect: Rect, st: &mut super::State, p: &th
     let mut x = row.right();
 
     x -= W36;
+    let github_r = Rect::from_min_size(
+        Pos2::new(x, content.top()),
+        egui::vec2(W36, content.height()),
+    );
+    let github_btn = super::accent_tip(
+        icon_button(
+            ui,
+            github_r,
+            st,
+            "github-logo",
+            ICON14,
+            p.text_primary,
+            "GitHub",
+            p,
+        ),
+        "GitHub",
+    );
+    if github_btn.clicked() {
+        ui.ctx().open_url(egui::OpenUrl::new_tab(
+            "https://github.com/iFreeshine/iFreeSftp",
+        ));
+    }
+    x -= GAP + W36;
 
     let lang_tip = if crate::i18n::is_en() {
         t("中文")

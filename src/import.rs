@@ -1473,7 +1473,7 @@ mod filezilla_tests {
         let second = &sessions[1];
         assert_eq!(second.host, "sftp2.example.com");
         assert_eq!(second.port, 2222);
-        assert!(matches!(second.auth_mode, AuthMode::Password)); // Logontype=1
+        assert!(matches!(second.auth_mode, AuthMode::Password));
         assert_eq!(second.key_file_path, "");
     }
 
@@ -1486,10 +1486,7 @@ mod filezilla_tests {
 
     #[test]
     fn dtd_entity_is_inert() {
-        // 与 C# DtdEntity_Prohibited 的语义差异：C# 用 XmlDocument，DOCTYPE 直接
-        // 抛 XmlException；Rust 是手写扫描器，没有 XML 解析器——实体绝不展开
-        // （零文件读取，XXE 结构上不可能）。未识别实体 "&xxe;" 经 xml_unescape
-        // 被丢弃为 U+FFFD 替换符，产出一条垃圾会话，由预览表人工剔除。
+
         const EVIL: &str = r#"
 <?xml version="1.0"?>
 <!DOCTYPE FileZilla3 [<!ENTITY xxe SYSTEM "file:///C:/Windows/win.ini">]>
@@ -1498,20 +1495,16 @@ mod filezilla_tests {
         let mut stat = new_stat(SourceKind::FileZilla);
         let sessions = parse_filezilla(EVIL, &mut stat);
         assert_eq!(sessions.len(), 1);
-        assert_eq!(sessions[0].host, "\u{FFFD}"); // 实体未展开——win.ini 内容进不来
+        assert_eq!(sessions[0].host, "\u{FFFD}");
         assert_no_secret(&sessions, &["win.ini"]);
     }
 }
 
-// ── PuTTY 注册表键值映射（纯函数直测，免注册表依赖）──────────
-
-// 依赖 Windows-only 符号（from_putty_map/RegVal）：随源码门控。
 #[cfg(all(test, windows))]
 mod putty_tests {
     use super::import_test_helpers::{assert_no_secret, new_stat};
     use super::*;
 
-    /// 等价 C# Map(params (string,object)[])。注意 RegVal 无 Clone，按值收。
     fn map(pairs: Vec<(&str, RegVal)>) -> BTreeMap<String, RegVal> {
         pairs.into_iter().map(|(k, v)| (k.to_string(), v)).collect()
     }
@@ -1569,7 +1562,7 @@ mod putty_tests {
         let s = s.expect("应产出会话");
         assert_eq!(s.port, 22);
         assert!(matches!(s.auth_mode, AuthMode::Password));
-        assert_eq!(s.username, ""); // 无 @ → 不拆分
+        assert_eq!(s.username, "");
     }
 
     #[test]
@@ -1587,7 +1580,6 @@ mod putty_tests {
         assert_no_secret(&[s.expect("应产出会话")], &["secret-cmd"]);
     }
 
-    // N2：独立 UserName 键优先于 HostName 的 user@host 前缀。
     #[test]
     fn independent_user_name_takes_precedence_over_host_prefix() {
         let mut stat = new_stat(SourceKind::PuTTY);
@@ -1618,11 +1610,9 @@ mod putty_tests {
             &mut stat,
         );
         let s = s.expect("应产出会话");
-        assert_eq!(s.username, "ops"); // 独立键为空 → 回退拆分
+        assert_eq!(s.username, "ops");
     }
 }
-
-// ── OpenSSH ~/.ssh/config ────────────────────────────────────
 
 #[cfg(test)]
 mod openssh_tests {
@@ -1674,7 +1664,7 @@ Host alias-only
         assert_eq!(db.key_file_path, format!("{home}\\keys\\db_key"));
 
         let alias = &sessions[2];
-        assert_eq!(alias.host, "alias-only"); // 无 HostName → pattern 作主机
+        assert_eq!(alias.host, "alias-only");
         assert_eq!(alias.port, 22);
         assert!(matches!(alias.auth_mode, AuthMode::Password));
     }
@@ -1700,16 +1690,11 @@ Host h1
     }
 }
 
-// ── 自有存档 hosts.json（经 parse_own_store_text 纯函数注入）──
-// 注意：hosts::parse_snapshot 是行式解析（与存档写出格式互为镜像），
-// 测试 JSON 必须多行构造，单行 JSON 一条记录都出不来。
-
 #[cfg(test)]
 mod own_store_tests {
     use super::import_test_helpers::new_stat;
     use super::*;
 
-    /// C# 样例原样（多行）。第二条记录是 camelCase——Rust 现状不识别，见分歧钉子。
     const SAMPLE_JSON: &str = r#"{
   "hosts": [
     {
@@ -1740,7 +1725,7 @@ mod own_store_tests {
         assert!(matches!(sessions[0].auth_mode, AuthMode::KeyFile));
         assert_eq!(sessions[0].host, "10.1.1.1");
         assert_eq!(sessions[0].name, "迁移A");
-        // 明文口令（第二条记录的 PascalCase "Password" 键）绝不迁移。
+
         assert_eq!(
             sessions[0].own_store_password.len(),
             "enc:QUJDREVGRw==".len()
@@ -1750,7 +1735,7 @@ mod own_store_tests {
 
     #[test]
     fn plaintext_password_never_migrates() {
-        // 红线 1：无 enc: 前缀的明文口令绝不迁移（独立于 camelCase 问题验证）。
+
         const JSON: &str = r#"{
   "hosts": [
     {
@@ -1770,9 +1755,7 @@ mod own_store_tests {
 
     #[test]
     fn camel_case_keys_accepted() {
-        // 原为分歧钉子（钉 parse_into 只认 PascalCase）；parse_into 已修复为
-        // 键统一小写匹配（hosts.rs「OrdinalIgnoreCase」注释 + 守护用例），
-        // 2026-11-06 翻转为修复后语义：camelCase 记录照常导入。
+
         let mut stat = new_stat(SourceKind::OwnStore);
         let sessions = parse_own_store_text(SAMPLE_JSON, &mut stat);
         assert_eq!(sessions.len(), 2);
@@ -1781,9 +1764,7 @@ mod own_store_tests {
 
     #[test]
     fn broken_json_tolerated_divergence() {
-        // ⚠ 分歧钉子：C# 抛 ImportScanException("parseFailed") 显式上报；
-        // Rust 行式解析对坏输入容忍（本例无任何合法行 → 空结果，无错误码）。
-        // 修复（scan_file_source 增加 parseFailed code）后改为断言错误上报。
+
         let mut stat = new_stat(SourceKind::OwnStore);
         let sessions = parse_own_store_text("{ hosts: [", &mut stat);
         assert!(sessions.is_empty());
@@ -1791,7 +1772,7 @@ mod own_store_tests {
 
     #[test]
     fn session_cap_truncates_at_5000() {
-        // 行式格式：每条记录占多行（与存档写出格式互为镜像）。
+
         let mut json = String::from("{\n\"hosts\": [\n");
         for i in 0..5001 {
             if i > 0 {
@@ -1809,8 +1790,6 @@ mod own_store_tests {
         assert_eq!(stat.truncated, 1);
     }
 }
-
-// ── to_profile：fail-safe 解密 ───────────────────────────────
 
 #[cfg(test)]
 mod to_profile_tests {
@@ -1831,7 +1810,7 @@ mod to_profile_tests {
 
     #[test]
     fn decryption_failure_failsafe_clears_password() {
-        // DPAPI 解不开的密文 → unprotect 原样带回（仍带 enc: 前缀）→ 必须清空。
+
         let s = session(SourceKind::OwnStore, "enc:CIPHER");
         let p = to_profile(&s);
         assert!(p.password.is_empty());
@@ -1853,11 +1832,7 @@ mod to_profile_tests {
         assert_eq!(to_profile(&s).name, "1.2.3.4");
     }
 
-    // C# DecryptedPlain_Assigned 不翻译：成功路径需要真实 DPAPI 密文，
-    // hosts::protect 未公开（见 README 待办）。修复后可用 protect+unprotect 对拍。
 }
-
-// ── Validate：UNC 拒收 / 密钥不存在告警 ──────────────────────
 
 #[cfg(test)]
 mod validate_tests {
@@ -1901,7 +1876,7 @@ mod validate_tests {
             .into_owned();
         let mut s = key_session(&missing);
         validate(&mut s);
-        assert_eq!(s.key_file_path, missing); // 保留路径供用户修正
+        assert_eq!(s.key_file_path, missing);
         assert!(matches!(s.auth_mode, AuthMode::KeyFile));
         assert_eq!(s.warning, "keyNotFound");
     }
@@ -1913,7 +1888,7 @@ mod validate_tests {
         let mut s = key_session(&path.to_string_lossy());
         validate(&mut s);
         assert_eq!(s.warning, "");
-        let _ = fs::remove_file(&path); // 清理，失败无害
+        let _ = fs::remove_file(&path);
     }
 
     #[test]
@@ -1921,12 +1896,10 @@ mod validate_tests {
         let mut s = key_session(r"\\x\y");
         s.auth_mode = AuthMode::Password;
         validate(&mut s);
-        assert_eq!(s.key_file_path, r"\\x\y"); // 未被触碰
+        assert_eq!(s.key_file_path, r"\\x\y");
         assert_eq!(s.warning, "");
     }
 }
-
-// ── DedupKey ─────────────────────────────────────────────────
 
 #[cfg(test)]
 mod dedup_key_tests {
@@ -1949,15 +1922,13 @@ mod dedup_key_tests {
     }
 }
 
-// ── ScanSources：来源白名单（N1）────────────────────────────
-
 #[cfg(test)]
 mod scan_sources_tests {
     use super::*;
 
     #[test]
     fn no_source_selected_produces_empty_result() {
-        // 一个来源都不勾选：不做任何探测，结果全空（而非 missing 一串）。
+
         let result = scan_sources(&SourceOptions { kinds: [false; 6] });
         assert!(result.sessions.is_empty());
         assert!(result.stats.is_empty());
@@ -1965,31 +1936,4 @@ mod scan_sources_tests {
         assert!(result.errors.is_empty());
     }
 
-    // C# UncheckedSources_AreNotReadAtAll（自定义 ini/json 路径）不直接翻译：
-    // Rust scan_sources 的来源路径是固定默认值，测试无法注入（见 README 待办：
-    // SourceOptions 增加路径覆盖字段后补全量 N1 用例）。
 }
-
-// ============================================================================
-// 集成配套重构（一处，行为逐位等价）——parse_own_store 拆出纯函数：
-//
-// -    fn parse_own_store(stat: &mut SourceStat) -> Vec<ImportedSession> {
-// -        let mut result = Vec::new();
-// -        for p in
-// -            crate::hosts::parse_snapshot(&std::fs::read_to_string(own_store_path()).unwrap_or_default())
-// -        {
-// +    fn parse_own_store(stat: &mut SourceStat) -> Vec<ImportedSession> {
-// +        parse_own_store_text(
-// +            &std::fs::read_to_string(own_store_path()).unwrap_or_default(),
-// +            stat,
-// +        )
-// +    }
-// +
-// +    /// 纯函数部分（供单测注入文本，不触真实存档文件）。
-// +    fn parse_own_store_text(text: &str, stat: &mut SourceStat) -> Vec<ImportedSession> {
-// +        let mut result = Vec::new();
-// +        for p in crate::hosts::parse_snapshot(text) {
-//              ...（其余函数体原样不动）
-//
-// 后续批次（可选）：SourceOptions 增加路径覆盖，补 N1 全量用例。
-// ============================================================================

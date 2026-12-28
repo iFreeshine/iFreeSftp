@@ -4,7 +4,7 @@
 
 Un client SFTP pour Windows et Linux avec deux panneaux et des onglets multiples — rapide, sécurisé et totalement gratuit. Implémentation native en Rust + egui, binaire en un seul fichier, aucun runtime embarqué.
 
-![Version](https://img.shields.io/badge/version-0.9.5-4C8BF5) ![License](https://img.shields.io/badge/license-AGPL--3.0-4C8BF5) ![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux-4C8BF5)
+![Version](https://img.shields.io/badge/version-0.9.6-4C8BF5) ![License](https://img.shields.io/badge/license-AGPL--3.0-4C8BF5) ![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux-4C8BF5)
 
 Site web <https://ifrees.top> · Releases <https://github.com/iFreeshine/iFreeSftp/releases> · Obtenir un code d'enregistrement <https://ko-fi.com/ifrees/commissions?commissionAlias=61b90e1115>
 

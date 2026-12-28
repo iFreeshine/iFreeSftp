@@ -976,6 +976,9 @@ pub fn t_for(zh: &'static str, en: bool) -> &'static str {
         "此源码编译版不含服务端直达复制组件；请分两步传输（先下载到本机，再上传到目标）" => {
             "This source build does not include the server-to-server direct copy component; transfer in two steps (download to local, then upload to the target)"
         }
+        "连接诊断：KEX={0}（{1}）" => "Connection diagnostics: KEX={0} ({1})",
+        "后量子混合" => "post-quantum hybrid",
+        "非后量子协商" => "non-post-quantum negotiation",
         _ => zh,
     }
 }

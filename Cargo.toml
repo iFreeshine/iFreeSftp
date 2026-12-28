@@ -12,7 +12,7 @@ egui.workspace = true
 # PNG 解码（图标管线）
 image = { version = "0.25", default-features = false, features = ["png"] }
 # SSH/SFTP：ring 后端（兼容 windows-gnu），启用常用算法与后量子 kex/key 特性
-russh = { version = "0.66", default-features = false, features = [
+russh = { version = "0.67", default-features = false, features = [
     "ring",
     "cipher-aes-cbc",
     "cipher-aes-ctr",
@@ -36,10 +36,10 @@ ring = "0.17"
 # 右键菜单粘贴：读剪贴板
 arboard = "3"
 # tar 打包/解包（纯 Rust 内嵌实现，零 C 依赖）
-tar = "0.4.46"
-flate2 = "1.1.10"
+tar = "0.4.47"
+flate2 = "1.1.11"
 # 保留修改时间：下载结算点设本地文件 mtime
-filetime = "0.2.29"
+filetime = "0.2.30"
 # 批量并发 STAT 预检（join_all）
 futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
 # 编辑器语法高亮：two-face 扩展语法集 + syntect 纯 Rust fancy 后端
@@ -57,13 +57,13 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 resolver = "3"
 
 [workspace.package]
-version = "0.9.5"
+version = "0.9.6"
 edition = "2024"
 rust-version = "1.99"
 
 [workspace.dependencies]
-eframe = "0.38.0"
-egui = "0.38.0"
+eframe = "0.38.1"
+egui = "0.38.1"
 
 [profile.release]
 lto = "thin"

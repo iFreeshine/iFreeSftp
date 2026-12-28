@@ -9,6 +9,7 @@ gear                    # E713 设置
 sun                     # E706 主题-亮
 moon                    # E708 主题-暗
 translate               # E8C1 语言
+github-logo             # GitHub 仓库入口
 download-simple         # E896 更新徽标
 x                       # E711 关闭
 plus                    # E710 新建标签 / E8A5 新建文件

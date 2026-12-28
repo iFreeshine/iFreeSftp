@@ -975,6 +975,9 @@ pub fn tr(zh: &str) -> Option<&'static str> {
         "打包接收端已断开（任务已暂停/取消/失败）" => {
             Some("El receptor de empaquetado se desconectó (tarea pausada, cancelada o fallida)")
         }
+        "连接诊断：KEX={0}（{1}）" => Some("Diagnóstico de conexión: KEX={0} ({1})"),
+        "后量子混合" => Some("híbrido postcuántico"),
+        "非后量子协商" => Some("negociación no postcuántica"),
         _ => None,
     }
 }
